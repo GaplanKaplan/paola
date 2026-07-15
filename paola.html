@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para Mi Favorita ❤️</title>
+    <style>
+        :root {
+            --primary: #ff758c;
+            --secondary: #ffb3c1;
+            --accent: #d63031; /* Un rojo más fuerte para la sorpresa */
+            --gold: #f1c40f; /* Dorado para los sobres */
+            --bg: #fff5f7;
+            --text: #4a4a4a;
+        }
+
+        body {
+            background: var(--bg);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            color: var(--text);
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+            background: white;
+            padding: 30px;
+            border-radius: 30px;
+            box-shadow: 0 10px 30px rgba(255, 117, 140, 0.2);
+            position: relative;
+        }
+
+        h1 { font-size: 1.8rem; margin-bottom: 5px; color: var(--primary); }
+        .counter { font-size: 0.9rem; margin-bottom: 25px; opacity: 0.7; }
+
+        /* Vistas */
+        .view { display: none; animation: fadeIn 0.5s ease-in-out; }
+        .view.active { display: block; }
+
+        /* Cuadrícula de botones principal */
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            aspect-ratio: 1/1;
+            border: none;
+            border-radius: 20px;
+            background: var(--bg);
+            color: var(--primary);
+            font-weight: bold;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid transparent;
+        }
+
+        .btn:active { transform: scale(0.95); background: var(--primary); color: white; }
+        .btn i { font-size: 1.5rem; margin-bottom: 10px; }
+
+        /* Botón Sorpresa Especial */
+        .btn-surprise {
+            grid-column: 1 / -1;
+            aspect-ratio: 3/1;
+            background: var(--accent);
+            color: white;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 10px rgba(214, 48, 49, 0.3);
+        }
+
+        /* Área de visualización de frases */
+        #display-area {
+            margin-top: 20px;
+            min-height: 60px;
+            padding: 15px;
+            border-radius: 15px;
+            background: #fff0f3;
+            border: 2px solid var(--secondary);
+        }
+
+        /* Vista de Cartas Sorpresa */
+        .letter-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .envelope {
+            aspect-ratio: 1/1;
+            background: var(--gold);
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            transition: transform 0.3s;
+            position: relative;
+        }
+
+        .envelope:hover { transform: translateY(-5px); }
+        .envelope.opened { background: white; border: 2px solid var(--gold); }
+
+        .letter-content {
+            display: none;
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 20px;
+            border: 1px dashed var(--gold);
+            text-align: left;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            color: #555;
+        }
+
+        .back-btn {
+            margin-top: 20px;
+            background: none;
+            border: 1px solid var(--text);
+            padding: 5px 10px;
+            border-radius: 15px;
+            cursor: pointer;
+            opacity: 0.7;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Para Mi Favorita ❤️</h1>
+        <div class="counter" id="timer">Cargando nuestros días...</div>
+
+        <div id="main-view" class="view active">
+            <div class="grid">
+                <button class="btn" onclick="showRandom('reasons')">✨<br>Razón por la que te amo</button>
+                <button class="btn" onclick="showRandom('memories')">📸<br>Un momento nuestro</button>
+                <button class="btn" onclick="showRandom('plans')">✈️<br>Próxima aventura</button>
+                <button class="btn" onclick="showRandom('compliments')">🎀<br>Un cumplido</button>
+                <button class="btn btn-surprise" onclick="openSurpriseView()">🎁 SORPRESA 💌</button>
+            </div>
+            <div id="display-area">Toca un botón para empezar.</div>
+        </div>
+
+        <div id="surprise-view" class="view">
+            <h3>Tus 6 Cartas de Amor 💌</h3>
+            <p style="font-size: 0.8rem; opacity: 0.7;">Elige un sobre para abrir tu carta.</p>
+            <div class="letter-grid">
+                <div class="envelope" id="env-1" onclick="openLetter(1)">💌</div>
+                <div class="envelope" id="env-2" onclick="openLetter(2)">💌</div>
+                <div class="envelope" id="env-3" onclick="openLetter(3)">💌</div>
+                <div class="envelope" id="env-4" onclick="openLetter(4)">💌</div>
+                <div class="envelope" id="env-5" onclick="openLetter(5)">💌</div>
+                <div class="envelope" id="env-6" onclick="openLetter(6)">💌</div>
+            </div>
+            <div id="letter-display" class="letter-content"></div>
+            <button class="back-btn" onclick="closeSurpriseView()">⬅️ Volver</button>
+        </div>
+    </div>
+
+    <script>
+        // Lógica de fechas (Pon la fecha en que empezaron)
+        const startDate = new Date('2026-3-3'); // Ajusta esto: Año-Mes-Día
+        function updateTimer() {
+            const now = new Date();
+            const diff = now - startDate;
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            document.getElementById('timer').innerText = `Llevamos ${days} días creando nuestra historia`;
+        }
+        updateTimer();
+
+        // Contenidos aleatorios (Ya con tus 8 ideas por categoría)
+        const database = {
+            reasons: [
+                "Por cómo me haces reír incluso en días difíciles.",
+                "Por tu ambición y las ganas que le pones a todo.",
+                "Porque me siento yo mismo cuando estoy contigo.",
+                "Por esa mirada que me das cuando te cuento algo que me emociona.",
+                "Por la paz que me transmites después de un día largo de trabajo.",
+                "Porque no tienes miedo de decir lo que piensas y eso me fascina.",
+                "Por la forma en que tus ojos brillan cuando hablas de algo que te apasiona.",
+                "Porque haces que querer ser una mejor versión de mí mismo sea algo natural.",
+            ],
+            memories: [
+                "La primera vaz que viniste estaba súper nervioso.",
+                "Nuestra primera videollamada de horas.",
+                "Cuando nos reímos de ese sticker del perro ahogando a su dueño.",
+                "Nuestro primer beso.",
+                "Esa vez que nos quedamos hablando hasta tarde y perdí la noción del tiempo.",
+                "La primera vez que te vi llegar y pensé: 'Wow, no puedo creer que esté aquí conmigo'.",
+                "Ese mensaje que me mandaste de la nada y me cambió el ánimo por completo.",
+                "Nuestra última visita; me quedé con ganas de que durara unas cuantas horas más.",
+            ],
+            plans: [
+                "Ir a cenar a algun lugar que me menciones.",
+                "Un picnic al atardecer en el parque.",
+                "Nuestra primera escapada de fin de semana.",
+                "Ir a ver esa película que tanto quieres ver.",
+                "Una tarde de playa en Tel Aviv, solo nosotros dos y el atardecer.",
+                "Cocinar algo juntos desde cero (aunque terminemos pidiendo pizza).",
+                "Un 'road trip' sin destino fijo, solo con una buena playlist y tú al lado.",
+                "Esa cena elegante que quiero llevarte.",
+            ],
+            compliments: [
+                "Tienes una sonrisa que ilumina cualquier habitación.",
+                "Me encanta tu estilo y tu forma de ser.",
+                "Eres la mujer más inteligente que conozco.",
+                "Amo tu energía, es contagiosa.",
+                "No tienes idea de lo increíblemente bien que te queda ese color que usaste la última vez.",
+                "Adoro tu capacidad para resolver problemas; eres sumamente inteligente.",
+                "Tienes una vibra tan auténtica que es imposible no querer estar cerca de ti.",
+                "Tu sonrisa es, sin duda, mi notificación favorita del día.",
+            ],
+        };
+
+        const letters = [
+            "Mi Amor, estos 3 meses han sido un viaje increíble. Aunque no nos hemos visto todas las veces que quisiéramos, cada momento físico o digital ha sido oro para mí. Me encanta descubrir quién eres y construir esto contigo.",
+            "Solo quería recordarte lo mucho que admiro tu Inteligencia. Tu fuerza y tu forma de ver la vida me inspiran cada día. Eres una mujer excepcional.",
+            "Me encanta cómo nuestra comunicación fluye, incluso en la distancia. Me haces sentir increíblemente cerca, incluso cuando no lo estamos. No puedo esperar a nuestro próximo 'nosotros' tiempo.",
+            "Estaba pensando en el futuro y me emociona mucho todo lo que podemos construir. Tenemos 90 días de historia, y siento que es solo el prólogo. Te quiero.",
+            "Gracias por llegar a mi vida en el momento perfecto. Tu risa es mi sonido favorito y tu felicidad es mi prioridad. Prometo hacer lo posible para que sonrías todos los días.",
+            "Esta es mi carta número 6, y solo quiero usarla para prometerte que, sin importar lo ocupados que estemos, siempre encontraré el tiempo para recordarte lo importante que eres para mí. Me tienes a tu lado."
+        ];
+
+        // Lógica Principal
+        function showRandom(category) {
+            const area = document.getElementById('display-area');
+            const list = database[category];
+            const random = list[Math.floor(Math.random() * list.length)];
+            area.innerHTML = `<strong>${random}</strong>`;
+        }
+
+        // Lógica de Sorpresa y Cartas
+        function openSurpriseView() {
+            document.getElementById('main-view').classList.remove('active');
+            document.getElementById('surprise-view').classList.add('active');
+        }
+
+        function closeSurpriseView() {
+            document.getElementById('surprise-view').classList.remove('active');
+            document.getElementById('main-view').classList.add('active');
+            // Ocultar carta mostrada
+            document.getElementById('letter-display').style.display = 'none';
+        }
+
+        function openLetter(index) {
+            const letterDisplay = document.getElementById('letter-display');
+            
+            // Marcar todos los sobres como cerrados, luego abrir el seleccionado
+            for (let i = 1; i <= 6; i++) {
+                document.getElementById(`env-${i}`).classList.remove('opened');
+                document.getElementById(`env-${i}`).innerText = '💌';
+            }
+            
+            document.getElementById(`env-${index}`).classList.add('opened');
+            document.getElementById(`env-${index}`).innerText = '📖';
+
+            // Mostrar contenido
+            letterDisplay.style.display = 'block';
+            letterDisplay.innerHTML = `<p><em>Querida Paola,</em></p><p>${letters[index-1]}</p>`;
+        }
+    </script>
+</body>
+</html>
